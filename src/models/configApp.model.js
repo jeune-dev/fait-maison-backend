@@ -11,7 +11,6 @@ const ConfigApp = sequelize.define('ConfigApp', {
     type: DataTypes.STRING,
     allowNull: false,
     unique: true,
-    comment: 'Clé de configuration (ex: prix_abonnement)',
   },
   valeur: {
     type: DataTypes.STRING,
@@ -24,7 +23,6 @@ const ConfigApp = sequelize.define('ConfigApp', {
   modifiePar: {
     type: DataTypes.UUID,
     allowNull: true,
-    comment: 'ID admin qui a modifié',
   },
 }, {
   tableName: 'config_app',
