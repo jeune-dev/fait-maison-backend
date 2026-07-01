@@ -4,6 +4,7 @@ const sequelize = require('../../config/db');
 const ConfigService = require('../config/config.service');
 const NotificationService = require('../notifications/notification.service');
 const { sendPushToUsers } = require('../push.service');
+const { sendNouvelleCommandeEmail } = require('../resend.service');
 
 // Transitions de statut autorisées (qui mène où) — le vendeur fait avancer la commande
 const TRANSITIONS = {
@@ -378,6 +379,7 @@ class CommandeService {
     const titre = paiementConfirme ? '💰 Commande payée' : '🛒 Nouvelle commande';
     const message = `Commande ${commande.referenceCommande} — ${commande.montantTotal} FCFA.`;
     await CommandeService._notifierUtilisateur(commande.vendeurId, titre, message);
+    Utilisateur.findByPk(commande.vendeurId).then(vendeur => vendeur && sendNouvelleCommandeEmail({ to: vendeur.email, nom: `${vendeur.prenom || ''} ${vendeur.nom || ''}`.trim(), referenceCommande: commande.referenceCommande, montantTotal: commande.montantTotal })).catch(() => {});
   }
 
   static async _notifierAcheteurStatut(commande, messagePerso = null) {

@@ -1,4 +1,5 @@
 const ConfigService = require('../../services/config/config.service');
+const AuditService = require('../../services/audit.service');
 
 exports.getAllConfigs = async (req, res) => {
   try {
@@ -42,6 +43,7 @@ exports.modifierConfig = async (req, res) => {
     }
 
     const result = await ConfigService.modifierConfig({ cle, valeur: String(valeur), description, adminId: req.user.id });
+    AuditService.enregistrer({ adminId: req.user.id, action: 'modifier_config', cible: 'config', cibleId: cle, details: { valeur } }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur modifierConfig:', error);

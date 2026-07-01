@@ -1,5 +1,6 @@
 const cloudinary = require('../config/cloudinary');
 const streamifier = require('streamifier');
+const logger = require('../utils/logger');
 
 const uploadImage = (fileBuffer) => {
   return new Promise((resolve, reject) => {
@@ -17,4 +18,19 @@ const uploadImage = (fileBuffer) => {
   });
 };
 
-module.exports = { uploadImage };
+// Supprime une image Cloudinary à partir de son URL secure_url (best-effort, ne throw jamais)
+const deleteImage = async (imageUrl) => {
+  try {
+    if (!imageUrl) return;
+    // Extrait le public_id à partir de l'URL Cloudinary, ex :
+    // https://res.cloudinary.com/xxx/image/upload/v123456/fait_maison/abc123.jpg → fait_maison/abc123
+    const match = imageUrl.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-zA-Z0-9]+$/);
+    if (!match) return;
+    const publicId = match[1];
+    await cloudinary.uploader.destroy(publicId);
+  } catch (err) {
+    logger.error('uploadService:deleteImage', { message: err.message });
+  }
+};
+
+module.exports = { uploadImage, deleteImage };

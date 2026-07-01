@@ -1,9 +1,14 @@
 const { Notification, Utilisateur } = require('../../models');
+const { getIO } = require('../socket.service');
 
 class NotificationService {
 
   static async creerNotification({ utilisateurId, titre, message, type }) {
-    return await Notification.create({ utilisateurId, titre, message, type });
+    const notification = await Notification.create({ utilisateurId, titre, message, type });
+    try {
+      getIO().to('user:' + utilisateurId).emit('notification:new', notification);
+    } catch (_) { /* Socket.IO pas encore initialisé — on ignore silencieusement */ }
+    return notification;
   }
 
   static async mesNotifications(userId) {

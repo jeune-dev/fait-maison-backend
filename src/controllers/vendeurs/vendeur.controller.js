@@ -295,6 +295,35 @@ class VendeurController {
     }
   }
 
+  // -------------------- IMAGES MULTIPLES PRODUIT --------------------
+  static async ajouterImagesProduit(req, res) {
+    try {
+      const vendeurId = req.user.id;
+      const produitId = req.params.id;
+      const files = req.files || [];
+      if (!files.length) {
+        return res.status(400).json({ success: false, message: 'Aucune image fournie (champ "images")' });
+      }
+      const images = await VendeurService.ajouterImagesProduit(vendeurId, produitId, files);
+      return res.status(201).json({ success: true, images });
+    } catch (err) {
+      const status = err.message.includes('introuvable') ? 404 : 500;
+      return res.status(status).json({ success: false, message: err.message });
+    }
+  }
+
+  static async supprimerImageProduit(req, res) {
+    try {
+      const vendeurId = req.user.id;
+      const { id: produitId, imageId } = req.params;
+      const result = await VendeurService.supprimerImageProduit(vendeurId, produitId, imageId);
+      return res.status(200).json({ success: true, ...result });
+    } catch (err) {
+      const status = err.message.includes('introuvable') ? 404 : 500;
+      return res.status(status).json({ success: false, message: err.message });
+    }
+  }
+
 }
 
 module.exports = VendeurController;

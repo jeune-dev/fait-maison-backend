@@ -1,12 +1,13 @@
-const { Utilisateur, Boutique, UserOtp } = require('../models');
+const { Utilisateur, Boutique, UserOtp, Commande, TokenBlacklist } = require('../models');
 const { sendOtpEmail } = require('./resend.service');
 const logger = require('../utils/logger');
 const bcrypt = require('bcryptjs');
-const { randomInt } = require('crypto');
+const { randomInt, randomUUID } = require('crypto');
 const { Op } = require('sequelize');
 const sequelize = require('../config/db');
 const { uploadImage } = require('../middlewares/uploadService');
 const { bcryptConfig } = require('../config/security');
+const AuditService = require('./audit.service');
 
 // HIGH-04 : protection brute-force OTP par email (en mémoire — Redis recommandé en prod)
 const _otpAttempts = new Map();
@@ -150,6 +151,82 @@ class AccountService {
     await otpRecord.destroy();
 
     return { success: true, message: 'Mot de passe réinitialisé avec succès' };
+  }
+
+  // ----
+  // Suppression de compte en libre-service (conformité Google Play "Account Deletion")
+  // Soft-delete (paranoid) + anonymisation des données personnelles : préserve l'intégrité
+  // référentielle des commandes/avis historiques liés à d'autres utilisateurs.
+  static async deleteAccount(userId, { motif, token, expiresAt } = {}) {
+    const t = await sequelize.transaction();
+    try {
+      const utilisateur = await Utilisateur.findByPk(userId, { transaction: t });
+      if (!utilisateur) {
+        await t.rollback();
+        return { success: false, message: 'Utilisateur introuvable' };
+      }
+
+      // Bloque la suppression si des commandes sont en cours (Acheteur ou Vendeur),
+      // c'est-à-dire ni livrées ni annulées
+      const commandeEnCours = await Commande.findOne({
+        where: {
+          [Op.or]: [{ acheteurId: userId }, { vendeurId: userId }],
+          statut: { [Op.notIn]: ['livree', 'annulee'] }
+        },
+        transaction: t
+      });
+
+      if (commandeEnCours) {
+        await t.rollback();
+        return {
+          success: false,
+          message: 'Vous avez des commandes en cours, veuillez les finaliser avant de supprimer votre compte'
+        };
+      }
+
+      // Anonymisation des champs personnels (droit à l'oubli)
+      const emailAnonyme = `compte-supprime-${randomUUID()}@deleted.local`;
+      const motDePasseAleatoire = await bcrypt.hash(randomUUID(), bcryptConfig.saltRounds);
+
+      await utilisateur.update({
+        nom: 'Compte',
+        prenom: 'supprimé',
+        email: emailAnonyme,
+        telephone: null,
+        adresse: null,
+        photoProfil: null,
+        mot_de_passe: motDePasseAleatoire,
+        statut: 'inactif'
+      }, { transaction: t });
+
+      // Sequelize paranoid: true → positionne deletedAt sans supprimer la ligne ni casser les FK
+      await utilisateur.destroy({ transaction: t });
+
+      await t.commit();
+
+      // Révoque le token courant (best-effort, hors transaction — la suppression est déjà actée)
+      if (token) {
+        try {
+          await TokenBlacklist.create({ token, expiresAt: expiresAt || new Date(Date.now() + 3600000) });
+        } catch (blErr) {
+          logger.warn('[deleteAccount] Échec révocation token', { message: blErr.message });
+        }
+      }
+
+      // Journal interne du motif de suppression (analytics) — ne doit jamais faire échouer l'opération
+      AuditService.enregistrer({
+        adminId: userId,
+        action: 'compte_supprime_utilisateur',
+        cible: 'utilisateur',
+        cibleId: userId,
+        details: { motif: motif || null }
+      });
+
+      return { success: true, message: 'Votre compte a été supprimé.' };
+    } catch (err) {
+      await t.rollback();
+      throw err;
+    }
   }
 }
 

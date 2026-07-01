@@ -124,6 +124,18 @@ async function sendNewAdminEmail({ to, nom, prenom, email, password }) {
   });
 }
 
+/**
+ * Email au vendeur lors de la création d'une nouvelle commande
+ */
+async function sendNouvelleCommandeEmail({ to, nom, referenceCommande, montantTotal }) {
+  const template = require('../templates/mail/nouvelleCommande.template');
+  return sendEmail({
+    to,
+    subject: `🛒 Nouvelle commande ${referenceCommande} — Fait Maison`,
+    html: template({ nom, referenceCommande, montantTotal })
+  });
+}
+
 module.exports = {
   sendEmail,
   sendOtpEmail,
@@ -132,4 +144,5 @@ module.exports = {
   sendAbonnementExpiration,
   sendVerificationEmail,
   sendNewAdminEmail,
+  sendNouvelleCommandeEmail,
 };

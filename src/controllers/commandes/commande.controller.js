@@ -1,6 +1,7 @@
 // controllers/commandes/commande.controller.js
 const CommandeService = require('../../services/commandes/commande.service');
 const PaiementService = require('../../services/paiement/paiement.service');
+const DemandeRetourService = require('../../services/commandes/demandeRetour.service');
 
 // -------------------- ACHETEUR : créer une commande --------------------
 exports.creerCommande = async (req, res) => {
@@ -123,6 +124,17 @@ exports.changerStatut = async (req, res) => {
     }
     const commande = await CommandeService.changerStatut(req.params.id, req.user.id, statut);
     return res.status(200).json({ success: true, commande });
+  } catch (err) {
+    return res.status(err.status || 400).json({ success: false, message: err.message });
+  }
+};
+
+// -------------------- ACHETEUR : demander un retour/remboursement --------------------
+exports.demanderRetour = async (req, res) => {
+  try {
+    const { raison } = req.body;
+    const demande = await DemandeRetourService.creerDemande(req.params.id, req.user.id, raison);
+    return res.status(201).json({ success: true, demande });
   } catch (err) {
     return res.status(err.status || 400).json({ success: false, message: err.message });
   }

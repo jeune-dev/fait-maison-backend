@@ -1,7 +1,9 @@
 require('dotenv').config();
+const http = require('http');
 const sequelize = require('./config/db');
 const app = require('./app');
 const logger = require('./utils/logger');
+const { initSocket } = require('./services/socket.service');
 
 // Charger toutes les associations de modèles
 require('./models/index');
@@ -22,6 +24,9 @@ require('./models/notification.model');
 require('./models/signalement.model');
 require('./models/tokenBlacklist.model');
 require('./models/configApp.model');
+require('./models/produitImage.model');
+require('./models/demandeRetour.model');
+require('./models/auditLog.model');
 
 const PORT = process.env.PORT || 3000;
 // MED-06 : adresse bind configurable via env (127.0.0.1 derrière un proxy, 0.0.0.0 en direct)
@@ -42,7 +47,11 @@ const HOST = process.env.HOST || '0.0.0.0';
         : 'DB synchronisée (création des tables manquantes)'
     );
 
-    const server = app.listen(PORT, HOST, () => {
+    // Serveur HTTP explicite (au lieu de app.listen) pour pouvoir brancher Socket.IO dessus
+    const httpServer = http.createServer(app);
+    initSocket(httpServer);
+
+    const server = httpServer.listen(PORT, HOST, () => {
       logger.info(`Serveur démarré sur ${HOST}:${PORT} [${process.env.NODE_ENV || 'development'}]`);
     });
 

@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "fait_maison_backend",
   "version": "1.0.0",
   "description": "",
@@ -8,7 +8,17 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node -r dotenv/config src/seed/runSeed.js",
-    "seed:menus": "node src/seed/seedMenus.js"
+    "seed:menus": "node src/seed/seedMenus.js",
+    "pm2:start": "pm2 start ecosystem.config.js --env production",
+    "pm2:stop": "pm2 stop fait-maison-backend",
+    "pm2:reload": "pm2 reload ecosystem.config.js --env production --update-env",
+    "pm2:logs": "pm2 logs fait-maison-backend",
+    "pm2:status": "pm2 status fait-maison-backend",
+    "docker:dev": "docker compose up --build",
+    "docker:prod": "docker compose -f docker-compose.prod.yml up -d --build",
+    "docker:prod:logs": "docker compose -f docker-compose.prod.yml logs -f backend",
+    "docker:prod:down": "docker compose -f docker-compose.prod.yml down",
+    "backup": "bash deploy/backup-postgres.sh"
   },
   "keywords": [],
   "author": "",
@@ -34,6 +44,7 @@
     "pg-hstore": "^2.3.4",
     "resend": "^6.12.4",
     "sequelize": "^6.37.8",
+    "socket.io": "^4.8.3",
     "streamifier": "^0.1.1",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",

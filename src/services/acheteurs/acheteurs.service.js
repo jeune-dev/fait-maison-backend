@@ -1,4 +1,4 @@
-const { Produit, Categorie, Utilisateur, Boutique, Abonnement, Avis, Favori, Promotion, Message, Notification } = require('../../models');
+const { Produit, Categorie, Utilisateur, Boutique, Abonnement, Avis, Favori, Promotion, Message, Notification, ProduitImage } = require('../../models');
 const logger = require('../../utils/logger');
 const { Op, Sequelize, fn, col, literal } = require('sequelize');
 const sequelize = require('../../config/db');
@@ -33,7 +33,8 @@ class AcheteurService {
             as: 'categorie',
             attributes: ['id', 'nom']
           },
-          includeVendeurActif()
+          includeVendeurActif(),
+          { model: ProduitImage, as: 'images', attributes: ['id', 'url', 'ordre'] }
         ],
         order: [['createdAt', 'DESC']]
       });
@@ -86,7 +87,8 @@ class AcheteurService {
             as: 'categorie',
             attributes: ['id', 'nom']
           },
-          includeVendeurActif()
+          includeVendeurActif(),
+          { model: ProduitImage, as: 'images', attributes: ['id', 'url', 'ordre'] }
         ],
         order: [['nom', 'ASC']]
       });
@@ -142,7 +144,8 @@ class AcheteurService {
                 where: { localisation: { [Op.iLike]: villeSearch } }
               }
             ]
-          }
+          },
+          { model: ProduitImage, as: 'images', attributes: ['id', 'url', 'ordre'] }
         ],
         order: [['createdAt', 'DESC']]
       });
@@ -322,7 +325,8 @@ Merci.
                 where: { id: boutiqueId }
               }
             ]
-          }
+          },
+          { model: ProduitImage, as: 'images', attributes: ['id', 'url', 'ordre'] }
         ],
         order: [['createdAt', 'DESC']]
       });
@@ -371,7 +375,8 @@ Merci.
           as: 'promotions',
           required: false,
           where: { dateFin: { [Op.gte]: now } },
-        }
+        },
+        { model: ProduitImage, as: 'images', attributes: ['id', 'url', 'ordre'] }
       ]
     });
     if (!produit) throw new Error('Produit introuvable');
@@ -441,7 +446,8 @@ Merci.
       distinct: true,
       include: [
         { model: Categorie, as: 'categorie', attributes: ['id', 'nom'] },
-        includeVendeurActif()
+        includeVendeurActif(),
+        { model: ProduitImage, as: 'images', attributes: ['id', 'url', 'ordre'] }
       ],
       order
     });
@@ -460,7 +466,8 @@ Merci.
       where: { disponible: true, vues: { [Op.gt]: 0 } },
       include: [
         { model: Categorie, as: 'categorie', attributes: ['id', 'nom'] },
-        includeVendeurActif()
+        includeVendeurActif(),
+        { model: ProduitImage, as: 'images', attributes: ['id', 'url', 'ordre'] }
       ],
       order: [['vues', 'DESC']],
       limit: parseInt(limite)
@@ -550,7 +557,8 @@ Merci.
         },
         include: [
           { model: Categorie, as: 'categorie', attributes: ['id', 'nom'] },
-          includeVendeurActif()
+          includeVendeurActif(),
+          { model: ProduitImage, as: 'images', attributes: ['id', 'url', 'ordre'] }
         ],
         limit,
         offset,

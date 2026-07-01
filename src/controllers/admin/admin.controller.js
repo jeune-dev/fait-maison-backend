@@ -1,5 +1,7 @@
 const AdminService = require('../../services/admin/admin.service');
 const formatUser = require('../../utils/formatUser');
+const DemandeRetourService = require('../../services/commandes/demandeRetour.service');
+const AuditService = require('../../services/audit.service');
 
 // -------------------- LISTE DES VENDEURS --------------------
 exports.listeVendeur = async (req, res) => {
@@ -137,6 +139,7 @@ exports.ajoutCategorie = async (req, res) => {
 exports.suspendreVendeur = async (req, res) => {
   try {
     const result = await AdminService.suspendreVendeur(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'suspendre_vendeur', cible: 'vendeur', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur suspendreVendeur:', error);
@@ -148,6 +151,7 @@ exports.suspendreVendeur = async (req, res) => {
 exports.activerVendeur = async (req, res) => {
   try {
     const result = await AdminService.activerVendeur(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'activer_vendeur', cible: 'vendeur', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur activerVendeur:', error);
@@ -159,6 +163,7 @@ exports.activerVendeur = async (req, res) => {
 exports.suspendreAcheteur = async (req, res) => {
   try {
     const result = await AdminService.suspendreAcheteur(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'suspendre_acheteur', cible: 'acheteur', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur suspendreAcheteur:', error);
@@ -192,6 +197,7 @@ exports.getStatsGlobales = async (req, res) => {
 exports.approuverProduit = async (req, res) => {
   try {
     const result = await AdminService.approuverProduit(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'approuver_produit', cible: 'produit', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur approuverProduit:', error);
@@ -203,6 +209,7 @@ exports.approuverProduit = async (req, res) => {
 exports.rejeterProduit = async (req, res) => {
   try {
     const result = await AdminService.rejeterProduit(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'rejeter_produit', cible: 'produit', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur rejeterProduit:', error);
@@ -214,6 +221,7 @@ exports.rejeterProduit = async (req, res) => {
 exports.supprimerProduit = async (req, res) => {
   try {
     const result = await AdminService.supprimerProduit(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'supprimer_produit', cible: 'produit', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur supprimerProduit:', error);
@@ -225,6 +233,7 @@ exports.supprimerProduit = async (req, res) => {
 exports.supprimerBoutique = async (req, res) => {
   try {
     const result = await AdminService.supprimerBoutique(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'supprimer_boutique', cible: 'boutique', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur supprimerBoutique:', error);
@@ -236,6 +245,7 @@ exports.supprimerBoutique = async (req, res) => {
 exports.verifierVendeur = async (req, res) => {
   try {
     const result = await AdminService.verifierVendeur(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'verifier_vendeur', cible: 'vendeur', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur verifierVendeur:', error);
@@ -257,6 +267,7 @@ exports.getSignalements = async (req, res) => {
 exports.traiterSignalement = async (req, res) => {
   try {
     const result = await AdminService.traiterSignalement(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'traiter_signalement', cible: 'signalement', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur traiterSignalement:', error);
@@ -267,6 +278,7 @@ exports.traiterSignalement = async (req, res) => {
 exports.rejeterSignalement = async (req, res) => {
   try {
     const result = await AdminService.rejeterSignalement(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'rejeter_signalement', cible: 'signalement', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur rejeterSignalement:', error);
@@ -333,6 +345,7 @@ exports.paiementsEchoues = async (req, res) => {
 exports.abonnementManuel = async (req, res) => {
   try {
     const result = await AdminService.abonnementManuel(req.params.vendeurId, req.user.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'abonnement_manuel', cible: 'abonnement', cibleId: req.params.vendeurId, details: {} }).catch(() => {});
     return res.status(201).json(result);
   } catch (error) {
     console.error('Erreur abonnementManuel:', error);
@@ -343,6 +356,7 @@ exports.abonnementManuel = async (req, res) => {
 exports.revoquerAbonnement = async (req, res) => {
   try {
     const result = await AdminService.revoquerAbonnement(req.params.id);
+    AuditService.enregistrer({ adminId: req.user.id, action: 'revoquer_abonnement', cible: 'abonnement', cibleId: req.params.id, details: {} }).catch(() => {});
     return res.status(200).json(result);
   } catch (error) {
     console.error('Erreur revoquerAbonnement:', error);
@@ -420,5 +434,50 @@ exports.statsEcommerce = async (req, res) => {
   } catch (error) {
     console.error('Erreur statsEcommerce:', error);
     return res.status(500).json({ message: 'Erreur serveur' });
+  }
+};
+
+// -------------------- DEMANDES DE RETOUR / REMBOURSEMENT --------------------
+
+exports.listerDemandesRetour = async (req, res) => {
+  try {
+    const { statut, page, limit } = req.query;
+    const result = await DemandeRetourService.listerDemandes({ statut, page, limit });
+    return res.status(200).json({ success: true, ...result });
+  } catch (error) {
+    console.error('Erreur listerDemandesRetour:', error);
+    return res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+};
+
+exports.traiterDemandeRetour = async (req, res) => {
+  try {
+    const { action, reponseAdmin } = req.body;
+    const demande = await DemandeRetourService.traiterDemande(req.params.id, { action, reponseAdmin });
+    AuditService.enregistrer({
+      adminId: req.user.id,
+      action: `demande_retour_${action}`,
+      cible: 'demande_retour',
+      cibleId: req.params.id,
+      details: { reponseAdmin },
+    }).catch(() => {});
+    return res.status(200).json({ success: true, demande });
+  } catch (error) {
+    console.error('Erreur traiterDemandeRetour:', error);
+    const status = error.message.includes('introuvable') ? 404 : 400;
+    return res.status(status).json({ success: false, message: error.message || 'Erreur serveur' });
+  }
+};
+
+// -------------------- LOGS D'AUDIT --------------------
+
+exports.listerAuditLogs = async (req, res) => {
+  try {
+    const { page, limit, adminId, action } = req.query;
+    const result = await AuditService.lister({ page, limit, adminId, action });
+    return res.status(200).json({ success: true, ...result });
+  } catch (error) {
+    console.error('Erreur listerAuditLogs:', error);
+    return res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 };

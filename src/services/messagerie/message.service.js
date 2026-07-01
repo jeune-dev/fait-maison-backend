@@ -1,6 +1,7 @@
 const { Message, Utilisateur } = require('../../models');
 const { Op, fn, col, literal } = require('sequelize');
 const sequelize = require('../../config/db');
+const { getIO } = require('../socket.service');
 
 class MessageService {
 
@@ -9,6 +10,9 @@ class MessageService {
     if (!destinataire) return { success: false, message: 'Destinataire introuvable' };
 
     const message = await Message.create({ expediteurId, destinataireId, contenu });
+    try {
+      getIO().to('user:' + destinataireId).emit('message:new', message);
+    } catch (_) { /* Socket.IO pas encore initialisé — on ignore silencieusement */ }
     return { success: true, message: 'Message envoyé', data: message };
   }
 

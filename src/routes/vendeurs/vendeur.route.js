@@ -208,4 +208,18 @@ router.get('/historique-paiements', VendeurController.historiquePaiements);
 // -------------------- MES CONVERSATIONS --------------------
 router.get('/mes-conversations', VendeurController.mesConversations);
 
+// -------------------- IMAGES MULTIPLES PRODUIT --------------------
+router.post(
+  '/produit/:id/images',
+  finAbonnement,
+  upload.array('images', 8),
+  upload.verifyMagicBytes,
+  VendeurController.ajouterImagesProduit
+);
+router.delete(
+  '/produit/:id/images/:imageId',
+  finAbonnement,
+  VendeurController.supprimerImageProduit
+);
+
 module.exports = router;

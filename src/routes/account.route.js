@@ -17,6 +17,7 @@ router.use(auth);
 router.use(checkActiveUser);
 
 router.get('/me', accountController.me);
+router.delete('/me', accountController.deleteAccount);
 router.put('/modifier-profil', upload.single('photoProfil'), validate(modifierProfilSchema), accountController.updateProfile);
 router.put('/change-password', validate(changePasswordSchema), accountController.changePassword);
 router.post('/forgot-password', authRateLimit, validate(forgotPasswordSchema), accountController.forgotPassword);

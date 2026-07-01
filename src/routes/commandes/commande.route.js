@@ -12,6 +12,7 @@ const {
   payerCommandeSchema,
   changerStatutSchema,
 } = require('../../validations/commande.validation');
+const { creerDemandeRetourSchema } = require('../../validations/demandeRetour.validation');
 
 // Toutes les routes nécessitent un utilisateur authentifié et actif
 router.use(authMiddleware);
@@ -56,5 +57,12 @@ router.put('/:id/annuler', isAcheteur, CommandeController.annulerCommande);
 
 // Détail d'une commande (l'accès est vérifié dans le service)
 router.get('/:id', CommandeController.getCommande);
+
+// ================================================================
+//  RETOUR / REMBOURSEMENT (acheteur)
+// ================================================================
+
+// Demander un retour/remboursement sur une commande livrée
+router.post('/:id/demande-retour', isAcheteur, validate(creerDemandeRetourSchema), CommandeController.demanderRetour);
 
 module.exports = router;

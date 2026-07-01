@@ -1,0 +1,89 @@
+# ============================================================
+#  Fait Maison API — Docker Compose PRODUCTION
+#  Usage : docker compose -f docker-compose.prod.yml up -d --build
+#
+#  Prérequis :
+#   • Fichier .env rempli (copie de .env.example)
+#   • Certificats Nginx / Let's Encrypt installés sur l'hôte
+#   • Répertoire /var/www/fait-maison-backend existant sur le VPS
+# ============================================================
+
+services:
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: faitmaison_postgres_prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:          ${DB_NAME:-fait_maison}
+      POSTGRES_USER:        ${DB_USER:-faitmaison_user}
+      POSTGRES_PASSWORD:    ${DB_PASSWORD:-faitmaison_pass}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Scripts d'init optionnels (ex: création d'extension pgcrypto)
+      - ./deploy/initdb:/docker-entrypoint-initdb.d:ro
+    # PAS d'exposition du port en production — accessible uniquement via le réseau Docker
+    expose:
+      - "5432"
+    networks:
+      - faitmaison_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-faitmaison_user} -d ${DB_NAME:-fait_maison}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── Backend Node.js ────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fait-maison-backend:latest
+    container_name: faitmaison_backend_prod
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # En production : Nginx écoute sur 443 et proxifie vers 127.0.0.1:3000
+    # On publie uniquement sur 127.0.0.1 (loopback) pour que Nginx seul y accède
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT:     3000
+      HOST:     0.0.0.0
+      DB_HOST:  postgres
+      DB_PORT:  5432
+    networks:
+      - faitmaison_network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+    # Limites ressources (adapter selon le VPS)
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+networks:
+  faitmaison_network:
+    driver: bridge
+    internal: false
+
+volumes:
+  postgres_data:
+    driver: local

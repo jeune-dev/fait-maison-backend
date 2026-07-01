@@ -1,5 +1,5 @@
-const { Produit, Categorie, Boutique, Abonnement, Avis, Message, Paiement, Favori, Utilisateur } = require('../../models');
-const { uploadImage } = require('../../middlewares/uploadService');
+const { Produit, Categorie, Boutique, Abonnement, Avis, Message, Paiement, Favori, Utilisateur, ProduitImage } = require('../../models');
+const { uploadImage, deleteImage } = require('../../middlewares/uploadService');
 const sequelize = require('../../config/db');
 const NotificationService = require('../notifications/notification.service');
 const { Op, fn, col } = require('sequelize');
@@ -27,7 +27,10 @@ class VendeurService {
     const { limit: l, offset } = paginate(page, limit);
     const { rows, count } = await Produit.findAndCountAll({
       where: { vendeurId },
-      include: [{ model: Categorie, as: 'categorie', attributes: ['id', 'nom'] }],
+      include: [
+        { model: Categorie, as: 'categorie', attributes: ['id', 'nom'] },
+        { model: ProduitImage, as: 'images', attributes: ['id', 'url', 'ordre'] },
+      ],
       limit: l,
       offset,
       order: [['createdAt', 'DESC']]
@@ -459,7 +462,10 @@ class VendeurService {
     const { limit: l, offset } = paginate(page, limit);
     const { rows, count } = await Produit.findAndCountAll({
       where,
-      include: [{ model: Categorie, as: 'categorie', attributes: ['id', 'nom'] }],
+      include: [
+        { model: Categorie, as: 'categorie', attributes: ['id', 'nom'] },
+        { model: ProduitImage, as: 'images', attributes: ['id', 'url', 'ordre'] },
+      ],
       order: [['createdAt', 'DESC']],
       limit: l,
       offset
@@ -527,6 +533,44 @@ class VendeurService {
 
     const conversations = Array.from(conversationsMap.values());
     return { total: conversations.length, conversations };
+  }
+
+  // -------------------- IMAGES MULTIPLES PRODUIT --------------------
+
+  // Ajoute une ou plusieurs images à un produit du vendeur connecté
+  static async ajouterImagesProduit(vendeurId, produitId, files) {
+    const produit = await Produit.findOne({ where: { id: produitId, vendeurId } });
+    if (!produit) throw new Error('Produit introuvable ou accès interdit');
+
+    const dernierOrdre = await ProduitImage.count({ where: { produitId } });
+
+    const images = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!file.buffer) continue;
+      const url = await uploadImage(file.buffer);
+      const image = await ProduitImage.create({
+        produitId,
+        url,
+        ordre: dernierOrdre + i,
+      });
+      images.push(image);
+    }
+    return images;
+  }
+
+  // Supprime une image d'un produit du vendeur connecté (et côté Cloudinary si possible)
+  static async supprimerImageProduit(vendeurId, produitId, imageId) {
+    const produit = await Produit.findOne({ where: { id: produitId, vendeurId } });
+    if (!produit) throw new Error('Produit introuvable ou accès interdit');
+
+    const image = await ProduitImage.findOne({ where: { id: imageId, produitId } });
+    if (!image) throw new Error('Image introuvable');
+
+    await deleteImage(image.url);
+    await image.destroy();
+
+    return { message: 'Image supprimée avec succès' };
   }
 }
 

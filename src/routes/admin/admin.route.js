@@ -202,4 +202,11 @@ router.get('/produits-en-attente', adminController.produitsEnAttente);
 router.get('/commandes', adminController.toutesCommandes);
 router.get('/stats-ecommerce', adminController.statsEcommerce);
 
+// -------------------- DEMANDES DE RETOUR / REMBOURSEMENT --------------------
+router.get('/demandes-retour', adminController.listerDemandesRetour);
+router.put('/demandes-retour/:id/traiter', adminController.traiterDemandeRetour);
+
+// -------------------- LOGS D'AUDIT --------------------
+router.get('/audit-logs', adminController.listerAuditLogs);
+
 module.exports = router;

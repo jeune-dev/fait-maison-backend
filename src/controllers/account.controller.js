@@ -58,3 +58,33 @@ exports.resetPassword = async (req, res) => {
     return res.status(500).json({ message: 'Erreur serveur' });
   }
 };
+
+// ----
+// Suppression de compte en libre-service (Google Play — politique "Account Deletion")
+// L'utilisateur connecté (Acheteur ou Vendeur) supprime lui-même son compte.
+exports.deleteAccount = async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization;
+    const token = authHeader ? authHeader.split(' ')[1] : null;
+
+    // Récupère l'expiration réelle du token pour la blacklist (même logique que auth.logout)
+    let expiresAt = new Date(Date.now() + 3600000);
+    if (token) {
+      const jwt = require('jsonwebtoken');
+      const decoded = jwt.decode(token);
+      if (decoded?.exp) expiresAt = new Date(decoded.exp * 1000);
+    }
+
+    const result = await AccountService.deleteAccount(req.user.id, {
+      motif: req.body?.motif,
+      token,
+      expiresAt
+    });
+
+    if (!result.success) return res.status(409).json({ message: result.message });
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error('Erreur deleteAccount:', error);
+    return res.status(500).json({ message: 'Erreur serveur' });
+  }
+};

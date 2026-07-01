@@ -19,6 +19,9 @@ const Signalement = require('./signalement.model');
 const TokenBlacklist = require('./tokenBlacklist.model');
 const ConfigApp = require('./configApp.model');
 const DeviceToken = require('./deviceToken.model');
+const ProduitImage = require('./produitImage.model');
+const DemandeRetour = require('./demandeRetour.model');
+const AuditLog = require('./auditLog.model');
 
 // ===================== ASSOCIATIONS EXISTANTES =====================
 
@@ -118,6 +121,24 @@ Permission.belongsTo(Utilisateur, { foreignKey: 'userId', as: 'utilisateur' });
 Menu.hasMany(Permission, { foreignKey: 'menuId', as: 'permissions' });
 Permission.belongsTo(Menu, { foreignKey: 'menuId', as: 'menu' });
 
+// ===================== IMAGES MULTIPLES PRODUIT =====================
+
+Produit.hasMany(ProduitImage, { foreignKey: 'produitId', as: 'images' });
+ProduitImage.belongsTo(Produit, { foreignKey: 'produitId' });
+
+// ===================== DEMANDES DE RETOUR / REMBOURSEMENT =====================
+
+Commande.hasMany(DemandeRetour, { foreignKey: 'commandeId', as: 'demandesRetour' });
+DemandeRetour.belongsTo(Commande, { foreignKey: 'commandeId', as: 'commande' });
+
+Utilisateur.hasMany(DemandeRetour, { foreignKey: 'acheteurId', as: 'demandesRetour' });
+DemandeRetour.belongsTo(Utilisateur, { foreignKey: 'acheteurId', as: 'acheteur' });
+
+// ===================== AUDIT LOG (ADMIN) =====================
+
+Utilisateur.hasMany(AuditLog, { foreignKey: 'adminId', as: 'auditLogs' });
+AuditLog.belongsTo(Utilisateur, { foreignKey: 'adminId', as: 'admin' });
+
 module.exports = {
   sequelize,
   Utilisateur, Produit, Categorie, Boutique, Abonnement, Paiement,
@@ -125,4 +146,5 @@ module.exports = {
   UserOtp, Avis, Favori, Message, Promotion, Notification,
   Signalement, TokenBlacklist, ConfigApp, DeviceToken,
   Menu, Permission,
+  ProduitImage, DemandeRetour, AuditLog,
 };
