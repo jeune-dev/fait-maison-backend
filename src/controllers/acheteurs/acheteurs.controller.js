@@ -13,9 +13,12 @@ class AcheteurController {
       const page = parseInt(req.query.page) || 1;
       const result = await AcheteurService.listerTousProduits(page);
 
+      // Une liste vide n'est pas une erreur : on renvoie 200 avec un tableau vide
+      // pour que le client affiche un état vide plutôt qu'une erreur 404.
       if (!result?.produits?.length) {
-        return res.status(404).json({
-          success: false,
+        return res.status(200).json({
+          success: true,
+          produits: [],
           message: 'Aucun produit disponible pour le moment.'
         });
       }
