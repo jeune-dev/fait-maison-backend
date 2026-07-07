@@ -140,7 +140,7 @@ class AcheteurController {
         whatsappUrl
       });
     } catch (error) {
-      logger.error('', { err });
+      logger.error('contacterVendeurWhatsapp', { message: error.message });
       const status = error.message.includes('non trouvé') || error.message.includes('Téléphone') ? 404 : 500;
       return res.status(status).json({
         success: false,
@@ -334,25 +334,24 @@ class AcheteurController {
       const page = parseInt(req.query.page) || 1;
       const { boutiqueId } = req.params;
 
-      if (!boutiqueId || !/^\d+$/.test(String(boutiqueId).trim())) {
+      // Les boutiques utilisent des UUID : on accepte tout id non vide.
+      if (!boutiqueId || !String(boutiqueId).trim()) {
         return res.status(400).json({
           success: false,
           message: 'ID de boutique invalide'
         });
       }
 
-      const result = await AcheteurService.getProduitsByBoutique(parseInt(boutiqueId), page);
+      const result = await AcheteurService.getProduitsByBoutique(String(boutiqueId).trim(), page);
 
+      // Une boutique sans produit n'est pas une erreur → 200 + liste vide.
       if (!result?.produits?.length) {
-        return res.status(404).json({
-          success: false,
-          message: `Aucun produit trouvé pour la boutique "${result.boutique?.nom || 'cette boutique'}"`
-        });
+        return res.status(200).json({ success: true, produits: [], boutique: result?.boutique });
       }
 
       return res.status(200).json({ success: true, ...result });
     } catch (error) {
-      logger.error('', { err });
+      logger.error('getProduitsByBoutique', { message: error.message });
       const status = error.message === 'Boutique introuvable' ? 404 : 500;
       return res.status(status).json({
         success: false,
