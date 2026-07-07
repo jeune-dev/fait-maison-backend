@@ -146,16 +146,21 @@ class VendeurService {
     const boutique = await Boutique.findOne({
       where: { vendeurId },
       include: [
-        { model: Produit, as: 'produits', attributes: ['id', 'nom', 'prix', 'image', 'disponible', 'vues', 'statut'] },
         { model: Avis, as: 'avis', attributes: ['id', 'note', 'commentaire', 'createdAt'] }
       ]
     });
     if (!boutique) throw new Error('Boutique introuvable');
-    const totalVues = boutique.produits.reduce((acc, p) => acc + (p.vues || 0), 0);
+    // Les produits sont liés au VENDEUR (il n'existe pas d'association
+    // Boutique -> Produit) : on les récupère séparément par vendeurId.
+    const produits = await Produit.findAll({
+      where: { vendeurId },
+      attributes: ['id', 'nom', 'prix', 'image', 'disponible', 'vues']
+    });
+    const totalVues = produits.reduce((acc, p) => acc + (p.vues || 0), 0);
     const noteMoyenne = boutique.avis.length
       ? (boutique.avis.reduce((acc, a) => acc + a.note, 0) / boutique.avis.length).toFixed(2)
       : null;
-    return { boutique, stats: { totalVues, nombreProduits: boutique.produits.length, noteMoyenne } };
+    return { boutique, produits, stats: { totalVues, nombreProduits: produits.length, noteMoyenne } };
   }
 
   // -------------------- CRÉER BOUTIQUE --------------------

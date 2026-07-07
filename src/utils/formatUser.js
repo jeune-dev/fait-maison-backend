@@ -8,6 +8,9 @@ const formatUser = (utilisateur) => {
     telephone: utilisateur.telephone,
     photoProfil: utilisateur.photoProfil,
     role: utilisateur.role,
+    statut: utilisateur.statut,
+    verifie: utilisateur.verifie,
+    createdAt: utilisateur.createdAt,
   };
 
   if (utilisateur.role === 'Vendeur' && utilisateur.boutiques) {
