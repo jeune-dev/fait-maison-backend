@@ -190,25 +190,17 @@ class AcheteurService {
               {
                 model: Boutique,
                 as: 'boutiques',
-                attributes: ['telephone', 'localisation']
+                attributes: ['id', 'nom', 'localisation'],
+                required: false,
               },
-              {
-                model: Abonnement,
-                as: 'abonnements',
-                required: true,
-                where: {
-                  statut: 'actif',
-                  dateFin: { [Op.gte]: now }
-                }
-              }
-            ]
+            ],
           }
         ]
       });
 
       if (!produit) {
         logger.info("❌ Produit introuvable");
-        throw new Error('Produit non trouvé ou vendeur inactif');
+        throw new Error('Produit non trouvé');
       }
 
       logger.info("✅ Produit trouvé");
