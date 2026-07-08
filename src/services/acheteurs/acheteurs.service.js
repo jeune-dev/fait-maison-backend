@@ -260,7 +260,7 @@ Merci.
         offset,
         attributes: [
           'id', 'nom', 'description', 'localisation',
-          'telephone', 'logo', 'heure_ouverture', 'heure_fermeture'
+          'telephone', 'logo', 'heure_ouverture', 'heure_fermeture', 'createdAt'
         ],
         include: [includeVendeurActif()],
         order: [['createdAt', 'DESC']]

@@ -24,7 +24,7 @@ class AcheteurController {
       }
 
       return res.status(200).json({ success: true, ...result });
-    } catch (error) {
+    } catch (err) {
       logger.error('', { err });
       return res.status(500).json({
         success: false,
@@ -56,7 +56,7 @@ class AcheteurController {
       }
 
       return res.status(200).json({ success: true, ...result });
-    } catch (error) {
+    } catch (err) {
       logger.error('', { err });
       return res.status(500).json({
         success: false,
@@ -88,7 +88,7 @@ class AcheteurController {
       }
 
       return res.status(200).json({ success: true, ...result });
-    } catch (error) {
+    } catch (err) {
       logger.error('', { err });
       return res.status(500).json({
         success: false,
@@ -111,7 +111,7 @@ class AcheteurController {
       }
 
       return res.status(200).json({ success: true, ...result });
-    } catch (error) {
+    } catch (err) {
       logger.error('', { err });
       return res.status(500).json({
         success: false,
